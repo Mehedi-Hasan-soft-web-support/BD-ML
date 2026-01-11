@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD ML | Bangladesh's Leading Dataset Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #f093fb;
+            --bg: #030712;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: white; overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* Animated Background */
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        .container { max-width: 1300px; margin: auto; padding: 0 20px; }
+
+        /* NAV */
+        nav { padding: 25px 0; position: sticky; top: 0; backdrop-filter: blur(20px); z-index: 1000; border-bottom: 1px solid var(--border); }
+        .nav-flex { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 28px; font-weight: 800; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav-links { display: flex; gap: 40px; list-style: none; }
+        .nav-links a { color: #9ca3af; text-decoration: none; font-weight: 500; transition: 0.3s; font-size: 15px; }
+        .nav-links a:hover { color: var(--primary); }
+
+        .cart-icon { position: relative; cursor: pointer; }
+        #cart-count { position: absolute; top: -10px; right: -10px; background: var(--primary); color: black; font-size: 10px; padding: 2px 6px; border-radius: 50%; font-weight: bold; }
+
+        /* HERO */
+        .hero { padding: 150px 0 100px; text-align: center; }
+        .hero h1 { font-size: 72px; line-height: 1.1; margin-bottom: 25px; }
+        .hero span { color: var(--primary); text-shadow: 0 0 30px rgba(0, 242, 254, 0.3); }
+        .hero p { font-size: 20px; color: #9ca3af; max-width: 700px; margin: 0 auto 40px; }
+
+        /* SEARCH BAR */
+        .search-box { max-width: 600px; margin: 0 auto 80px; position: relative; }
+        .search-box input { width: 100%; padding: 20px 30px; border-radius: 50px; border: 1px solid var(--border); background: var(--glass); color: white; outline: none; transition: 0.3s; }
+        .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 20px rgba(0, 242, 254, 0.2); }
+
+        /* DATASET GRID */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .dataset-card { background: var(--glass); border: 1px solid var(--border); border-radius: 24px; padding: 30px; transition: 0.4s; position: relative; overflow: hidden; }
+        .dataset-card:hover { transform: translateY(-10px); border-color: var(--primary); background: rgba(255,255,255,0.06); }
+        .tag { font-size: 12px; background: rgba(0, 242, 254, 0.1); color: var(--primary); padding: 5px 12px; border-radius: 20px; display: inline-block; margin-bottom: 15px; }
+        .dataset-card h3 { margin-bottom: 10px; font-size: 22px; }
+        .dataset-card p { color: #9ca3af; font-size: 14px; margin-bottom: 20px; }
+        .price-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 20px; }
+        .price { font-size: 20px; font-weight: 700; color: #fff; }
+
+        .btn-small { padding: 10px 20px; border-radius: 12px; border: none; background: var(--primary); color: #000; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-small:hover { background: #fff; transform: scale(1.05); }
+
+        /* STATS */
+        .stats { display: flex; justify-content: space-around; padding: 100px 0; border-top: 1px solid var(--border); }
+        .stat-item h2 { font-size: 48px; color: var(--primary); }
+        .stat-item p { color: #9ca3af; }
+
+        /* CART DRAWER */
+        .cart-drawer { position: fixed; right: -400px; top: 0; width: 400px; height: 100%; background: #0b0f1a; border-left: 1px solid var(--border); z-index: 2000; padding: 40px; transition: 0.5s; box-shadow: -20px 0 50px rgba(0,0,0,0.5); }
+        .cart-drawer.active { right: 0; }
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+        footer { text-align: center; padding: 60px 0; color: #4b5563; border-top: 1px solid var(--border); }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 40px; }
+            .cart-drawer { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <nav>
+        <div class="container nav-flex">
+            <div class="logo">BD ML</div>
+            <ul class="nav-links">
+                <li><a href="#home">Explore</a></li>
+                <li><a href="#stats">Analytics</a></li>
+                <li><a href="#contact">Custom Data</a></li>
+            </ul>
+            <div class="cart-icon" onclick="toggleCart()">
+                <i data-lucide="shopping-bag"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Engineered <span>Data</span><br>For Bangladeshi AI.</h1>
+            <p>High-fidelity datasets for computer vision, NLP, and localized financial modeling. Ready for deployment.</p>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search datasets (e.g., 'Bangla NLP', 'Agriculture')..." onkeyup="filterDatasets()">
+            </div>
+
+            <div class="grid" id="datasetGrid">
+                </div>
+        </div>
+    </section>
+
+    <section class="stats" id="stats">
+        <div class="stat-item">
+            <h2 class="counter" data-target="500">0</h2>
+            <p>Premium Datasets</p>
+        </div>
+        <div class="stat-item">
+            <h2 class="counter" data-target="15">0</h2>
+            <p>Million Rows</p>
+        </div>
+        <div class="stat-item">
+            <h2 class="counter" data-target="99">0</h2>
+            <p>Accuracy %</p>
+        </div>
+    </section>
+
+    <div class="cart-drawer" id="cartDrawer">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2>Your Vault</h2>
+            <i data-lucide="x" style="cursor:pointer" onclick="toggleCart()"></i>
+        </div>
+        <div id="cartItems"></div>
+        <div style="margin-top: 30px;">
+            <h3>Total: ৳<span id="cartTotal">0</span></h3>
+            <button class="btn-small" style="width:100%; margin-top: 20px; padding: 15px;">Checkout Now</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 BD ML Hub. All rights reserved. Designed for Premium Performance.</p>
+    </footer>
+
+    <script>
+        // 1. DATASET DATABASE
+        const datasets = [
+            { id: 1, name: "Bangla NLP Corpus", category: "NLP", price: 4500, desc: "2M+ sentences from news, social media, and books." },
+            { id: 2, name: "Dhaka Traffic Vision", category: "Computer Vision", price: 8200, desc: "Annotated 4K images of Dhaka street traffic." },
+            { id: 3, name: "Agri-Soil Moisture", category: "IoT", price: 3000, desc: "Historical soil data for Northern Bangladesh crops." },
+            { id: 4, name: "BD Stock Historical", category: "Finance", price: 5500, desc: "10 years of DSE historical stock performance." },
+            { id: 5, name: "Bengali Voice Dataset", category: "Audio", price: 12000, desc: "500 hours of diverse regional accent speech data." },
+            { id: 6, name: "Local E-commerce Trends", category: "Business", price: 2500, desc: "Consumer behavior data during festive seasons." }
+        ];
+
+        let cart = [];
+
+        // 2. RENDER DATASETS
+        function renderDatasets(data) {
+            const grid = document.getElementById('datasetGrid');
+            grid.innerHTML = data.map(item => `
+                <div class="dataset-card">
+                    <span class="tag">${item.category}</span>
+                    <h3>${item.name}</h3>
+                    <p>${item.desc}</p>
+                    <div class="price-row">
+                        <span class="price">৳${item.price}</span>
+                        <button class="btn-small" onclick="addToCart(${item.id})">Add to Vault</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // 3. SEARCH FILTER
+        function filterDatasets() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = datasets.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.category.toLowerCase().includes(query)
+            );
+            renderDatasets(filtered);
+        }
+
+        // 4. CART LOGIC
+        function toggleCart() {
+            document.getElementById('cartDrawer').classList.toggle('active');
+        }
+
+        function addToCart(id) {
+            const item = datasets.find(d => d.id === id);
+            cart.push(item);
+            updateCartUI();
+            // Simple animation effect on cart icon
+            const cartIcon = document.querySelector('.cart-icon');
+            cartIcon.style.transform = "scale(1.2)";
+            setTimeout(() => cartIcon.style.transform = "scale(1)", 200);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const itemsContainer = document.getElementById('cartItems');
+            itemsContainer.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <span>${item.name}</span>
+                    <span>৳${item.price}</span>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cartTotal').innerText = total;
+        }
+
+        // 5. ANIMATED STATS
+        const counters = document.querySelectorAll('.counter');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    const target = +entry.target.dataset.target;
+                    let count = 0;
+                    const updateCount = () => {
+                        const inc = target / 100;
+                        if(count < target) {
+                            count += inc;
+                            entry.target.innerText = Math.ceil(count) + (target === 99 ? '%' : '+');
+                            setTimeout(updateCount, 20);
+                        } else {
+                            entry.target.innerText = target + (target === 99 ? '%' : '+');
+                        }
+                    };
+                    updateCount();
+                }
+            });
+        }, { threshold: 1 });
+
+        counters.forEach(c => observer.observe(c));
+
+        // 6. PARTICLES BACKGROUND
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 242, 254, 0.3)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 100; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Initialize
+        initParticles();
+        animate();
+        renderDatasets(datasets);
+        lucide.createIcons();
+    </script>
+</body>
+</html>
